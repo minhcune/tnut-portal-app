@@ -24,7 +24,10 @@ void main() {
     await tester.enterText(fields.at(2), 'matkhau1');
     await tester.enterText(fields.at(3), 'matkhau1');
 
-    await tester.tap(find.widgetWithText(FilledButton, 'Tạo tài khoản'));
+    final submit = find.widgetWithText(FilledButton, 'Tạo tài khoản');
+    await tester.ensureVisible(submit);
+    await tester.pumpAndSettle();
+    await tester.tap(submit);
     await tester.pump();
     for (var i = 0; i < 60 && !store.isLoggedIn; i++) {
       await tester.pump(const Duration(milliseconds: 50));
@@ -52,7 +55,10 @@ void main() {
     await tester.enterText(fields.at(2), 'matkhau1');
     await tester.enterText(fields.at(3), 'matkhau2');
 
-    await tester.tap(find.widgetWithText(FilledButton, 'Tạo tài khoản'));
+    final submit = find.widgetWithText(FilledButton, 'Tạo tài khoản');
+    await tester.ensureVisible(submit);
+    await tester.pumpAndSettle();
+    await tester.tap(submit);
     await tester.pump();
 
     expect(find.textContaining('không khớp'), findsOneWidget);
