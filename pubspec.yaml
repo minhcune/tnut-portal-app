@@ -1,5 +1,5 @@
 name: tnut_portal_app
-description: "A new Flutter project."
+description: "Xem thời khóa biểu và điểm rèn luyện cổng TNUT."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -31,6 +31,9 @@ dependencies:
   flutter:
     sdk: flutter
   material_ui: ^1.1.0
+  http: ^1.2.0
+  shared_preferences: ^2.3.0
+  crypto: ^3.0.3
 
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
