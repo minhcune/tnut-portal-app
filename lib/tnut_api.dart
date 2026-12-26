@@ -20,9 +20,9 @@ class TnutException implements Exception {
 /// Phiên đăng nhập TNUT hết hạn / không hợp lệ, cần liên kết lại.
 class TnutAuthException extends TnutException {
   const TnutAuthException([
-    String message =
+    super.message =
         'Phiên đăng nhập TNUT đã hết hạn. Vui lòng liên kết lại tài khoản TNUT.',
-  ]) : super(message, code: 401);
+  ]) : super(code: 401);
 }
 
 /// Thông tin phiên TNUT được lưu trên thiết bị (không lưu mật khẩu TNUT).
@@ -76,12 +76,11 @@ class TnutApi {
       'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1';
 
   final http.Client _client;
-  TnutSession? _session;
+  TnutSession? session;
   final Future<void> Function(TnutSession session)? onSessionUpdated;
 
-  TnutApi({http.Client? client, TnutSession? session, this.onSessionUpdated})
-      : _client = client ?? http.Client(),
-        _session = session;
+  TnutApi({http.Client? client, this.session, this.onSessionUpdated})
+      : _client = client ?? http.Client();
 
   void close() => _client.close();
 
@@ -91,7 +90,7 @@ class TnutApi {
       'Accept': 'application/json, text/plain, */*',
       'Origin': origin,
       'Referer': '$origin/',
-      if (contentType != null) 'Content-Type': contentType,
+      'Content-Type': ?contentType,
       if (token != null && token.isNotEmpty) 'Authorization': 'Bearer $token',
     };
   }
@@ -209,7 +208,7 @@ class TnutApi {
     final fullName = asString(map['FullName']).isNotEmpty
         ? asString(map['FullName'])
         : asString(map['name']);
-    final session = TnutSession(
+    final newSession = TnutSession(
       accessToken: access,
       refreshToken: asString(map['refresh_token']),
       userName: asString(map['userName']).isNotEmpty
@@ -218,13 +217,13 @@ class TnutApi {
       fullName: fullName,
       displayName: asString(map['name']),
     );
-    _session = session;
-    await onSessionUpdated?.call(session);
-    return session;
+    session = newSession;
+    await onSessionUpdated?.call(newSession);
+    return newSession;
   }
 
   Future<TnutSession> _refresh() async {
-    final current = _session;
+    final current = session;
     if (current == null || current.refreshToken.isEmpty) {
       throw const TnutAuthException();
     }
@@ -250,7 +249,7 @@ class TnutApi {
       accessToken: access,
       refreshToken: newRefresh.isNotEmpty ? newRefresh : current.refreshToken,
     );
-    _session = updated;
+    session = updated;
     await onSessionUpdated?.call(updated);
     return updated;
   }
@@ -262,11 +261,11 @@ class TnutApi {
 
   /// Gửi POST JSON có xác thực, tự làm mới token và thử lại một lần nếu cần.
   Future<Map<String, dynamic>> _authPost(String path, Object body) async {
-    var session = _session;
-    if (session == null || session.accessToken.isEmpty) {
+    final current = session;
+    if (current == null || current.accessToken.isEmpty) {
       throw const TnutAuthException('Bạn chưa liên kết tài khoản TNUT.');
     }
-    var res = await _postJsonRaw(path, body, token: session.accessToken);
+    var res = await _postJsonRaw(path, body, token: current.accessToken);
     var json = _decode(res);
     if (_isAuthFailure(res, json)) {
       final refreshed = await _refresh();
